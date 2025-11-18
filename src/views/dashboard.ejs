@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Dashboard</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+
+  <%- include('partials/navbar') %>
+
+  <h1>Your Tasks</h1>
+
+  <ul>
+    <% tasks.forEach(task => { %>
+      <li>
+        <strong><%= task.title %></strong> — 
+        Due: <%= task.due %> —
+        Status: <%= task.status %>
+      </li>
+    <% }) %>
+  </ul>
+
+  <%- include('partials/footer') %>
+
+</body>
+</html>
