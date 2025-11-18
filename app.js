@@ -1,7 +1,17 @@
 const express = require("express");
 const path = require("path");
 const app = express();
-const port = 3000;
+const mongoose = require("mongoose");
+
+// Environment variables
+require("dotenv").config();
+const PORT = process.env.PORT || 3000;
+
+// MongoDB connection
+mongoose
+  .connect(process.env.MONGO_URI, { useNewUrlParser: true, useUnifiedTopology: true })
+  .then(() => console.log("MongoDB connected"))
+  .catch(err => console.error("MongoDB connection error:", err));
 
 // Body parsing (for forms later)
 app.use(express.urlencoded({ extended: true }));
@@ -23,4 +33,4 @@ app.use((req, res) => {
   res.status(404).send("<h1>404 Not Found</h1>");
 });
 
-app.listen(port, () => console.log(`http://localhost:${port} running`));
+app.listen(PORT, () => console.log(`http://localhost:${PORT} running`));

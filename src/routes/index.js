@@ -20,9 +20,24 @@ router.get("/tasks", (req, res) => {
   res.render("tasks");
 });
 
-// Dashboard API routes
-router.get("/dashboard", dashboardController.dashboard);
+// API routes for tasks
 router.get("/api/tasks", dashboardController.getAllTasks);
 router.get("/api/tasks/:id", dashboardController.getTaskById);
+router.post("/api/tasks", dashboardController.createTask);
+router.put("/api/tasks/:id", dashboardController.updateTask);
+router.delete("/api/tasks/:id", dashboardController.deleteTask);
+
+// Tasks page route
+router.get("/tasks", async (req, res, next) => {
+  try {
+    const tasks = await require("../models/Task").find();
+    res.render("tasks", { tasks });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Dashboard API routes
+router.get("/dashboard", dashboardController.dashboard);
 
 module.exports = router;

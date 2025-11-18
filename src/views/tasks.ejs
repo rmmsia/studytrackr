@@ -1,37 +1,21 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>Task Preview</title>
+  <title>Tasks</title>
   <link rel="stylesheet" href="/css/styles.css">
 </head>
 <body>
 
   <%- include('partials/navbar') %>
 
-  <h1>Tasks (from API)</h1>
-  <ul id="task-list">
-    <li>Loading tasks...</li>
+  <h1>Tasks</h1>
+  <ul>
+    <% tasks.forEach(task => { %>
+      <li>
+        <strong><%= task.title %></strong> — Status: <%= task.status %> — Due: <%= task.due.toDateString() %>
+      </li>
+    <% }) %>
   </ul>
-
-  <script>
-    // Fetch tasks from backend API
-    fetch("/api/tasks")
-      .then(response => response.json())
-      .then(tasks => {
-        const list = document.getElementById("task-list");
-        list.innerHTML = ""; // clear loading message
-
-        tasks.forEach(task => {
-          const li = document.createElement("li");
-          li.textContent = `${task.title} — Status: ${task.status}`;
-          list.appendChild(li);
-        });
-      })
-      .catch(err => {
-        const list = document.getElementById("task-list");
-        list.innerHTML = `<li>Error loading tasks: ${err.message}</li>`;
-      });
-  </script>
 
   <%- include('partials/footer') %>
 
