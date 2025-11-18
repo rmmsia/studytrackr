@@ -16,10 +16,6 @@ router.use(logger);
 router.get("/", homeController.home);
 router.get("/about", aboutController.about);
 
-router.get("/tasks", (req, res) => {
-  res.render("tasks");
-});
-
 // API routes for tasks
 router.get("/api/tasks", dashboardController.getAllTasks);
 router.get("/api/tasks/:id", dashboardController.getTaskById);

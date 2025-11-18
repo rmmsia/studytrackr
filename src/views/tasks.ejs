@@ -6,18 +6,84 @@
 </head>
 <body>
 
-  <%- include('partials/navbar') %>
+<%- include('partials/navbar') %>
 
-  <h1>Tasks</h1>
-  <ul>
-    <% tasks.forEach(task => { %>
-      <li>
-        <strong><%= task.title %></strong> — Status: <%= task.status %> — Due: <%= task.due.toDateString() %>
-      </li>
-    <% }) %>
-  </ul>
+<h1>Task Manager</h1>
 
-  <%- include('partials/footer') %>
+<!-- CREATE Task Form -->
+<form id="task-form">
+  <input type="text" id="title" placeholder="Task title" required>
+  <input type="date" id="due" required>
+  <select id="status">
+    <option value="Incomplete">Incomplete</option>
+    <option value="In Progress">In Progress</option>
+    <option value="Completed">Completed</option>
+  </select>
+  <button type="submit">Add Task</button>
+</form>
+
+<!-- TASK LIST -->
+<ul id="task-list">
+  <% tasks.forEach(task => { %>
+    <li data-id="<%= task._id %>">
+      <strong><%= task.title %></strong> —
+      Status: <%= task.status %> —
+      Due: <%= task.due.toDateString() %>
+      <button class="edit-btn">Edit</button>
+      <button class="delete-btn">Delete</button>
+    </li>
+  <% }) %>
+</ul>
+
+<script>
+  // CREATE task
+  const form = document.getElementById("task-form");
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const title = document.getElementById("title").value;
+    const due = document.getElementById("due").value;
+    const status = document.getElementById("status").value;
+
+    const res = await fetch("/api/tasks", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title, due, status })
+    });
+
+    if (res.ok) location.reload();
+  });
+
+  // DELETE task
+  document.querySelectorAll(".delete-btn").forEach(btn => {
+    btn.addEventListener("click", async e => {
+      const li = e.target.closest("li");
+      const id = li.dataset.id;
+      const res = await fetch(`/api/tasks/${id}`, { method: "DELETE" });
+      if (res.ok) location.reload();
+    });
+  });
+
+  // EDIT task (simple prompt)
+  document.querySelectorAll(".edit-btn").forEach(btn => {
+    btn.addEventListener("click", async e => {
+      const li = e.target.closest("li");
+      const id = li.dataset.id;
+      const newTitle = prompt("Enter new title:", li.querySelector("strong").textContent);
+      const newStatus = prompt("Enter new status (Incomplete/In Progress/Completed):", li.textContent.match(/Status: (\w+)/)[1]);
+      if (!newTitle || !newStatus) return;
+
+      const res = await fetch(`/api/tasks/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: newTitle, status: newStatus })
+      });
+
+      if (res.ok) location.reload();
+    });
+  });
+</script>
+
+<%- include('partials/footer') %>
 
 </body>
 </html>
