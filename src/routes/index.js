@@ -4,6 +4,8 @@ const router = express.Router();
 const homeController = require("../controllers/homeController");
 const aboutController = require("../controllers/aboutController");
 const dashboardController = require("../controllers/dashboardController");
+const { requireLogin, requireTaskOwner } = require("../middleware/auth");
+const Task = require("../models/Task");
 
 // Middleware for logging
 function logger(req, res, next) {
@@ -13,7 +15,19 @@ function logger(req, res, next) {
 
 router.use(logger);
 
-router.get("/", homeController.home);
+router.get("/", (req, res) => {
+  if (req.session.userId) {
+    return res.redirect("/dashboard");
+  } else {
+    return res.redirect("/login");
+  }
+});
+
+// Protect task-related routes
+router.use("/api/tasks", requireLogin);
+router.use("/api/tasks/:id", requireLogin, requireTaskOwner);
+
+// router.get("/", homeController.home);
 router.get("/about", aboutController.about);
 
 // API routes for tasks
@@ -26,7 +40,7 @@ router.delete("/api/tasks/:id", dashboardController.deleteTask);
 // Tasks page route
 router.get("/tasks", async (req, res, next) => {
   try {
-    const tasks = await require("../models/Task").find();
+    const tasks = await Task.find({ user: req.session.userId });
     res.render("tasks", { tasks });
   } catch (err) {
     next(err);
@@ -34,6 +48,6 @@ router.get("/tasks", async (req, res, next) => {
 });
 
 // Dashboard API routes
-router.get("/dashboard", dashboardController.dashboard);
+router.get("/dashboard", requireLogin, dashboardController.dashboard);
 
 module.exports = router;

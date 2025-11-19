@@ -1,59 +1,74 @@
 const Task = require("../models/Task");
 
-let tasks = [
-  { id: "1", title: "Read Chapter 5", status: "Incomplete" },
-  { id: "2", title: "Complete Lab 1", status: "In Progress" },
-  { id: "3", title: "Revise Lecture Notes", status: "Completed" }
-];
-
-exports.dashboard = (req, res) => {
-  res.render("dashboard", { tasks });
-};
-
+// Get all tasks for logged-in user
 exports.getAllTasks = async (req, res, next) => {
   try {
-    const tasks = await Task.find();
+    const tasks = await Task.find({ user: req.session.userId }).sort({ due: 1 });
     res.json(tasks);
   } catch (err) {
     next(err);
   }
 };
 
+// Get a single task by ID (for API)
 exports.getTaskById = async (req, res, next) => {
   try {
-    const task = await Task.findById(req.params.id);
-    if (!task) return next(new Error("Task not found"));
+    const task = await Task.findOne({ _id: req.params.id, user: req.session.userId });
+    if (!task) return res.status(404).send("Task not found");
     res.json(task);
   } catch (err) {
     next(err);
   }
 };
 
+// Create a new task
 exports.createTask = async (req, res, next) => {
   try {
-    const newTask = new Task(req.body);
-    const savedTask = await newTask.save();
-    res.status(201).json(savedTask);
+    const { title, status, due } = req.body;
+    const task = new Task({
+      title,
+      status,
+      due,
+      user: req.session.userId // link task to logged-in user
+    });
+    await task.save();
+    res.status(201).json(task);
   } catch (err) {
     next(err);
   }
 };
 
+// Update a task
 exports.updateTask = async (req, res, next) => {
   try {
-    const updatedTask = await Task.findByIdAndUpdate(req.params.id, req.body, { new: true });
-    if (!updatedTask) return next(new Error("Task not found"));
-    res.json(updatedTask);
+    const { title, status, due } = req.body;
+    const task = await Task.findOneAndUpdate(
+      { _id: req.params.id, user: req.session.userId },
+      { title, status, due },
+      { new: true }
+    );
+    if (!task) return res.status(404).send("Task not found");
+    res.json(task);
   } catch (err) {
     next(err);
   }
 };
 
+// Delete a task
 exports.deleteTask = async (req, res, next) => {
   try {
-    const deletedTask = await Task.findByIdAndDelete(req.params.id);
-    if (!deletedTask) return next(new Error("Task not found"));
-    res.status(204).end();
+    const task = await Task.findOneAndDelete({ _id: req.params.id, user: req.session.userId });
+    if (!task) return res.status(404).send("Task not found");
+    res.status(204).send();
+  } catch (err) {
+    next(err);
+  }
+};
+
+exports.dashboard = async (req, res, next) => {
+  try {
+    const tasks = await Task.find({ user: req.session.userId }).sort({ due: 1 });
+    res.render('dashboard', { tasks });
   } catch (err) {
     next(err);
   }
